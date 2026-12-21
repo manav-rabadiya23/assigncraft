@@ -1,17 +1,9 @@
 import { useEffect, useMemo } from "react";
 
 const SITE_URL = "https://assigncraft.vercel.app";
-const DEFAULT_IMAGE = `${SITE_URL}/assigncraft-logo.png`;
+const DEFAULT_IMAGE = `${SITE_URL}/assigncraft-logo.webp`;
 
 const EMPTY_ARRAY = [];
-
-function removeExistingSeoElements() {
-  document
-    .querySelectorAll(
-      '[data-assigncraft-meta="true"], [data-assigncraft-seo="true"]',
-    )
-    .forEach((element) => element.remove());
-}
 
 export default function SEO({
   title,
@@ -31,6 +23,8 @@ export default function SEO({
   const schemaKey = useMemo(() => JSON.stringify(schema), [schema]);
 
   useEffect(() => {
+    const breadcrumbsMemo = JSON.parse(breadcrumbsKey);
+    const schemaMemo = JSON.parse(schemaKey);
     const canonicalUrl = `${SITE_URL}${path}`;
 
     // =========================
@@ -46,9 +40,9 @@ export default function SEO({
     const setMeta = (attribute, value, content) => {
       if (!content) return;
 
-      let element = document.head.querySelector(
-        `meta[data-assigncraft-meta="true"][${attribute}="${value}"]`,
-      );
+      // Reuse the tag from index.html if it is there; adding a second one gives crawlers
+      // conflicting descriptions, titles and robots rules.
+      let element = document.head.querySelector(`meta[${attribute}="${value}"]`);
 
       if (!element) {
         element = document.createElement("meta");
@@ -64,9 +58,7 @@ export default function SEO({
     };
 
     const setLink = (rel, href) => {
-      let element = document.head.querySelector(
-        `link[data-assigncraft-meta="true"][rel="${rel}"]`,
-      );
+      let element = document.head.querySelector(`link[rel="${rel}"]`);
 
       if (!element) {
         element = document.createElement("link");
@@ -173,11 +165,11 @@ export default function SEO({
     // =========================
 
     const breadcrumbSchema =
-      breadcrumbs.length > 0
+      breadcrumbsMemo.length > 0
         ? {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
-            itemListElement: breadcrumbs.map((item, index) => ({
+            itemListElement: breadcrumbsMemo.map((item, index) => ({
               "@type": "ListItem",
               position: index + 1,
               name: item.name,
@@ -190,7 +182,7 @@ export default function SEO({
     // CUSTOM SCHEMA
     // =========================
 
-    const allSchemas = [pageSchema, breadcrumbSchema, ...schema].filter(
+    const allSchemas = [pageSchema, breadcrumbSchema, ...schemaMemo].filter(
       Boolean,
     );
 

@@ -1,3 +1,6 @@
+import { describeUnsupportedPdfCharacters } from "../utils/pdfCharacters";
+import { clearDraft, loadDraft, saveDraft } from "../utils/draftStorage";
+import { mergeQuestions } from "../utils/questionDedupe";
 import SEO from "../components/SEO";
 
 import { useEffect, useRef, useState } from "react";
@@ -5,8 +8,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import "../App.css";
 import AssignmentDetailsSection from "../components/AssignmentDetailsSection";
-import DocumentOptions from "../components/DocumentOptions";
-import TextStyleSection from "../components/TextStyleSection";
+import LayoutSection from "../components/LayoutSection";
+import DesignSection from "../components/DesignSection";
 import Header from "../components/Header";
 import MessageBanner from "../components/MessageBanner";
 import PreviewModal from "../components/PreviewModal";
@@ -16,26 +19,24 @@ import UploadSection from "../components/UploadSection";
 import { WizardActions, WizardStepper } from "../components/WizardNav";
 import WizardSummary from "../components/WizardSummary";
 import { DEFAULT_DOCUMENT_OPTIONS } from "../constants/defaults";
-import {
-  downloadAssignmentPdf,
-  printAssignmentPdf,
-} from "../utils/pdfGenerator";
+// Dynamic imports for heavy libraries (code splitting)
+const loadPdfGenerator = () => import("../utils/pdfGenerator");
+const loadWordGenerator = () => import("../utils/wordGenerator");
+const loadQuestionFileReader = () => import("../utils/questionFileReader");
+const loadPastedQuestions = () => import("../utils/pastedQuestions");
+const loadQuestionParser = () => import("../utils/questionParser");
+const loadTextStyles = () => import("../utils/textStyles");
 import { getSavedProfile, saveProfile } from "../utils/profileStorage";
 import {
   QUESTION_FILE_LABEL,
   isSupportedQuestionFile,
-  readQuestionFile,
 } from "../utils/questionFileReader";
 import { focusAndHighlight } from "../utils/focusTarget";
-import { detectQuestions } from "../utils/questionParser";
-import { parsePastedQuestions } from "../utils/pastedQuestions";
-import { loadSavedTextStyle, saveTextStyle } from "../utils/textStyles";
-import { generateWordAssignment } from "../utils/wordGenerator";
 
 // The wizard step lives in the address (#step-2 ...), so the browser's Back and
 // Forward buttons move between steps.
 const stepFromHash = (hash) => {
-  const match = /^#step-([1-4])$/.exec(hash || "");
+  const match = /^#step-([1-5])$/.exec(hash || "");
   return match ? Number(match[1]) : 1;
 };
 
@@ -44,12 +45,33 @@ function HomePage() {
   const [detectionReport, setDetectionReport] = useState(null);
   const [details, setDetails] = useState(getSavedProfile);
   const [customDetails, setCustomDetails] = useState([]);
-  const [questions, setQuestions] = useState([]);
+  // A draft saved earlier in this browser tab (see utils/draftStorage.js), if there is one.
+  const [initialDraft] = useState(loadDraft);
+  const [questions, setQuestions] = useState(
+    () => initialDraft?.questions ?? [],
+  );
+  const questionsRef = useRef(questions);
+  questionsRef.current = questions;
   const [documentOptions, setDocumentOptions] = useState(() => ({
     ...DEFAULT_DOCUMENT_OPTIONS,
-    textStyle: loadSavedTextStyle(), // remembered on this device
+    textStyle: (() => {
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("assigncraft-text-style"),
+        );
+        return saved && typeof saved === "object" ? saved : null;
+      } catch {
+        return null;
+      }
+    })() || {
+      ...DEFAULT_DOCUMENT_OPTIONS.textStyle,
+      preset: "classic",
+      lineSpacing: 1,
+    },
   }));
-  const [uploadedFiles, setUploadedFiles] = useState([]);
+  const [uploadedFiles, setUploadedFiles] = useState(
+    () => initialDraft?.uploadedFiles ?? [],
+  );
   const [pastedQuestions, setPastedQuestions] = useState("");
   const [isReading, setIsReading] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -91,7 +113,9 @@ function HomePage() {
   }, [step]);
 
   useEffect(() => {
-    saveTextStyle(documentOptions.textStyle);
+    loadTextStyles().then(({ saveTextStyle }) =>
+      saveTextStyle(documentOptions.textStyle),
+    );
   }, [documentOptions.textStyle]);
 
   const setTextStyle = (textStyle) =>
@@ -104,6 +128,8 @@ function HomePage() {
     details.fullName,
     details.studentId,
     details.division,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    details,
   ]);
 
   useEffect(() => {
@@ -129,6 +155,25 @@ function HomePage() {
   const showMessage = (type, text) => {
     setMessage({ type, text });
   };
+
+  // Remember the question list for this browser tab, so a refresh (or a visit to another
+  // page) does not lose the student's work. It is cleared when the tab is closed.
+  useEffect(() => {
+    const timer = setTimeout(() => saveDraft(questions, uploadedFiles), 300);
+    return () => clearTimeout(timer);
+  }, [questions, uploadedFiles]);
+
+  useEffect(() => {
+    if (initialDraft) {
+      const count = initialDraft.questions.length;
+      showMessage(
+        "info",
+        `Your ${count} question${count === 1 ? "" : "s"} from earlier in this session ${count === 1 ? "was" : "were"} restored. Use "Clear all" to start fresh.`,
+      );
+    }
+    // Runs once on load, only to announce a restored draft.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleDetailsChange = (event) => {
     const { name, value } = event.target;
@@ -276,6 +321,7 @@ function HomePage() {
       let lowConfidenceCount = 0;
       setDetectionReport(null);
       let totalOcrFiles = 0;
+      const readErrors = [];
 
       for (
         let fileIndex = 0;
@@ -293,11 +339,14 @@ function HomePage() {
         let extractedText = "";
         let usedOcr = false;
 
+        const { readQuestionFile } = await loadQuestionFileReader();
+        const { detectQuestions } = await loadQuestionParser();
+
         try {
           const result = await readQuestionFile(file, {
             onProgress: ({ message: progress }) =>
               setProgressMessage(
-                `${fileIndex + 1}/${supportedFiles.length} · ${file.name} · ${progress}`,
+                `${fileIndex + 1}/${supportedFiles.length} \u00b7 ${file.name} \u00b7 ${progress}`,
               ),
           });
 
@@ -359,6 +408,7 @@ function HomePage() {
           });
         } catch (fileError) {
           console.error(`File reading error for ${file.name}:`, fileError);
+          readErrors.push(String(fileError?.message || fileError));
 
           reportFiles.push({
             type: extension,
@@ -379,7 +429,14 @@ function HomePage() {
 
       setUploadedFiles((current) => [...current, ...newFileRecords]);
 
-      setQuestions((current) => [...current, ...detectedFromAllFiles]);
+      const { merged, added, skipped } = mergeQuestions(
+        questionsRef.current,
+        detectedFromAllFiles,
+      );
+      setQuestions(merged);
+      const duplicateNote = skipped
+        ? ` ${skipped} duplicate question${skipped === 1 ? " was" : "s were"} already in your list and skipped.`
+        : "";
 
       setDetectionReport(
         reportFiles.some((file) => file.looksWrong)
@@ -389,28 +446,45 @@ function HomePage() {
 
       questionRefs.current = [];
 
-      if (!detectedFromAllFiles.length) {
+      if (!added.length && skipped && !readErrors.length) {
+        showMessage(
+          "warning",
+          `Nothing was added: all ${skipped} question${skipped === 1 ? " is" : "s are"} from this upload already in your list.`,
+        );
+      } else if (!detectedFromAllFiles.length && readErrors.length) {
+        // The file could not be opened at all: say why instead of "no questions detected".
+        showMessage("error", readErrors.slice(0, 2).join(" "));
+      } else if (!detectedFromAllFiles.length) {
         showMessage(
           "warning",
           "The files were read, but no questions were detected. You can paste or add questions manually.",
         );
+      } else if (readErrors.length) {
+        showMessage(
+          "warning",
+          `${added.length} question(s) added, but some files could not be read. ${readErrors.slice(0, 2).join(" ")}`,
+        );
       } else if (lowConfidenceCount > 0 || detectionWarnings.length > 0) {
         showMessage(
           "warning",
-          `${detectedFromAllFiles.length} question(s) added from ${supportedFiles.length} file(s)${
-            totalOcrFiles ? `; OCR used for ${totalOcrFiles} file(s)` : ""
+          `${added.length} question(s) added from ${supportedFiles.length} file(s)${
+            totalOcrFiles
+              ? `; Scanned text used for ${totalOcrFiles} file(s)`
+              : ""
           }. Please verify the detected questions.${
             detectionWarnings.length
               ? ` Note: ${detectionWarnings.slice(0, 2).join(" ")}`
               : ""
-          }`,
+          }${duplicateNote}`,
         );
       } else {
         showMessage(
           "success",
-          `${detectedFromAllFiles.length} question(s) added from ${supportedFiles.length} file(s)${
-            totalOcrFiles ? `; OCR used for ${totalOcrFiles} file(s)` : ""
-          }.`,
+          `${added.length} question(s) added from ${supportedFiles.length} file(s)${
+            totalOcrFiles
+              ? `; Scanned text used for ${totalOcrFiles} file(s)`
+              : ""
+          }.${duplicateNote}`,
         );
       }
     } finally {
@@ -431,14 +505,18 @@ function HomePage() {
 
   const clearUploadedFiles = () => {
     setUploadedFiles([]);
+    setQuestions([]);
+    clearDraft();
+    questionRefs.current = [];
 
     showMessage(
-      "info",
-      "Uploaded file list cleared. Already extracted questions are kept.",
+      "success",
+      "Uploaded files and all extracted questions have been cleared.",
     );
   };
 
-  const addPastedQuestions = () => {
+  const addPastedQuestions = async () => {
+    const { parsePastedQuestions } = await loadPastedQuestions();
     const parsedQuestions = parsePastedQuestions(pastedQuestions);
 
     if (!parsedQuestions.length) {
@@ -446,14 +524,30 @@ function HomePage() {
       return;
     }
 
-    setQuestions((current) => [...current, ...parsedQuestions]);
+    const { merged, added, skipped } = mergeQuestions(
+      questionsRef.current,
+      parsedQuestions,
+    );
 
+    if (!added.length) {
+      showMessage(
+        "warning",
+        `Nothing was added: ${skipped === 1 ? "that question is" : `all ${skipped} questions are`} already in your list.`,
+      );
+      return;
+    }
+
+    setQuestions(merged);
     setPastedQuestions("");
     questionRefs.current = [];
 
     showMessage(
       "success",
-      `${parsedQuestions.length} pasted question(s) added successfully.`,
+      `${added.length} pasted question(s) added successfully.${
+        skipped
+          ? ` ${skipped} duplicate${skipped === 1 ? " was" : "s were"} already in your list and skipped.`
+          : ""
+      }`,
     );
   };
 
@@ -567,6 +661,7 @@ function HomePage() {
   const clearAllQuestions = () => {
     setQuestions([]);
     setUploadedFiles([]);
+    clearDraft();
     questionRefs.current = [];
 
     showMessage("info", "All questions have been cleared.");
@@ -603,20 +698,6 @@ function HomePage() {
     }));
   };
 
-  const setFooterMode = (mode) => {
-    setDocumentOptions((current) => ({
-      ...current,
-      footerMode: mode,
-    }));
-  };
-
-  const togglePageNumbers = () => {
-    setDocumentOptions((current) => ({
-      ...current,
-      showPageNumbers: !current.showPageNumbers,
-    }));
-  };
-
   const toggleHeaderField = (field) => {
     setDocumentOptions((current) => ({
       ...current,
@@ -634,6 +715,13 @@ function HomePage() {
     }));
   };
 
+  const setFooterMode = (mode) => {
+    setDocumentOptions((current) => ({
+      ...current,
+      footerMode: mode,
+    }));
+  };
+
   const toggleFooterField = (field) => {
     setDocumentOptions((current) => ({
       ...current,
@@ -648,6 +736,13 @@ function HomePage() {
     setDocumentOptions((current) => ({
       ...current,
       footerFieldOrder: order,
+    }));
+  };
+
+  const togglePageNumbers = () => {
+    setDocumentOptions((current) => ({
+      ...current,
+      showPageNumbers: !current.showPageNumbers,
     }));
   };
 
@@ -932,15 +1027,24 @@ function HomePage() {
     return true;
   };
 
+  const validateDesignStep = () => {
+    return true;
+  };
+
   // Same checks and same order as before, used by Preview / Download / Print.
   const validateForm = () =>
-    validateDetailsStep() && validateQuestionsStep() && validateLayoutStep();
+    validateDetailsStep() &&
+    validateQuestionsStep() &&
+    validateLayoutStep() &&
+    validateDesignStep();
 
   // Checks of each step; moving forward runs the checks of every step passed.
   const stepValidators = {
     1: validateQuestionsStep,
     2: validateDetailsStep,
     3: validateLayoutStep,
+    4: validateDesignStep,
+    5: () => true, // Preview step - no validation needed
   };
 
   const goToStep = (target) => {
@@ -949,11 +1053,14 @@ function HomePage() {
       return;
     }
 
-    for (let current = step; current < target; current += 1) {
-      if (stepValidators[current] && !stepValidators[current]()) return;
-    }
+    // Wait for state updates to flush before running validators
+    queueMicrotask(() => {
+      for (let current = step; current < target; current += 1) {
+        if (stepValidators[current] && !stepValidators[current]()) return;
+      }
 
-    setStep(target);
+      setStep(target);
+    });
   };
 
   const payload = () => ({
@@ -979,6 +1086,7 @@ function HomePage() {
 
       showMessage("info", "Generating Word file...");
 
+      const { generateWordAssignment } = await loadWordGenerator();
       await generateWordAssignment(payload());
 
       showMessage("success", "Assignment Word file generated successfully.");
@@ -994,15 +1102,21 @@ function HomePage() {
     }
   };
 
-  const downloadPdf = () => {
+  const downloadPdf = async () => {
     if (!validateForm()) return;
 
     try {
       setIsGenerating(true);
 
+      const { downloadAssignmentPdf } = await loadPdfGenerator();
       downloadAssignmentPdf(payload());
 
-      showMessage("success", "Assignment PDF generated successfully.");
+      const characterWarning = describeUnsupportedPdfCharacters(payload());
+      if (characterWarning) {
+        showMessage("warning", `PDF generated. ${characterWarning}`);
+      } else {
+        showMessage("success", "Assignment PDF generated successfully.");
+      }
     } catch (error) {
       console.error(error);
 
@@ -1012,11 +1126,15 @@ function HomePage() {
     }
   };
 
-  const printPdf = () => {
+  const printPdf = async () => {
     if (!validateForm()) return;
 
     try {
+      const { printAssignmentPdf } = await loadPdfGenerator();
       printAssignmentPdf(payload());
+
+      const characterWarning = describeUnsupportedPdfCharacters(payload());
+      if (characterWarning) showMessage("warning", characterWarning);
     } catch (error) {
       console.error(error);
 
@@ -1028,7 +1146,7 @@ function HomePage() {
     <>
       {/* SEO metadata */}
       <SEO
-        title="AssignCraft – PDF, Word & Assignment Generator"
+        title={"AssignCraft \u2013 PDF, Word & Assignment Generator"}
         description="AssignCraft is a web-based assignment generator developed by Manav Rabadiya. Detect questions from PDF and Word files, customize assignments, and export them to Word or PDF."
         path="/"
         keywords="AssignCraft, assignment generator, PDF assignment generator, Word assignment generator, PDF to Word assignment, question detection, OCR assignment tool, DOCX assignment generator"
@@ -1040,11 +1158,14 @@ function HomePage() {
         ]}
       />
 
-      <div className="min-h-screen bg-slate-100 text-slate-900">
+      <div id="top" className="min-h-screen bg-slate-100 text-slate-900">
         <Header />
 
         {/* Homepage Hero */}
-        <header className="bg-gradient-to-br from-indigo-700 via-violet-700 to-purple-800 text-white">
+        <section
+          aria-label="Page introduction"
+          className="bg-gradient-to-br from-indigo-700 via-violet-700 to-purple-800 text-white"
+        >
           <div className="mx-auto max-w-5xl px-4 pb-24 pt-12 text-center">
             <div className="mb-4 inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-indigo-100 backdrop-blur">
               Smart PDF, OCR and Word Assignment Tool
@@ -1061,9 +1182,12 @@ function HomePage() {
               assignment to Word or PDF.
             </p>
           </div>
-        </header>
+        </section>
 
-        <main className="mx-auto -mt-14 max-w-5xl space-y-6 px-4 pb-12">
+        <main
+          id="main-content"
+          className="mx-auto -mt-14 max-w-5xl space-y-6 px-4 pb-12"
+        >
           <WizardStepper step={step} onGo={goToStep} stepperRef={stepperRef} />
 
           {/* Step 1: questions */}
@@ -1138,13 +1262,13 @@ function HomePage() {
             <WizardActions
               onBack={() => goToStep(1)}
               onNext={() => goToStep(3)}
-              nextLabel="Next: Layout and style"
+              nextLabel="Next: Layout"
             />
           </div>
 
-          {/* Step 3: layout and text style */}
+          {/* Step 3: Layout */}
           <div className={step === 3 ? "space-y-6" : "hidden"}>
-            <DocumentOptions
+            <LayoutSection
               options={documentOptions}
               customDetails={customDetails}
               onToggleDetailsTable={toggleDetailsTable}
@@ -1166,21 +1290,28 @@ function HomePage() {
               onDeleteCustomAnswerSection={deleteCustomAnswerSection}
             />
 
-            <TextStyleSection
-              options={documentOptions}
-              onChange={setTextStyle}
-            />
-
             <MessageBanner message={message} />
             <WizardActions
               onBack={() => goToStep(2)}
               onNext={() => goToStep(4)}
+              nextLabel="Next: Design"
+            />
+          </div>
+
+          {/* Step 4: Design */}
+          <div className={step === 4 ? "space-y-6" : "hidden"}>
+            <DesignSection options={documentOptions} onChange={setTextStyle} />
+
+            <MessageBanner message={message} />
+            <WizardActions
+              onBack={() => goToStep(3)}
+              onNext={() => goToStep(5)}
               nextLabel="Next: Preview and download"
             />
           </div>
 
-          {/* Step 4: preview and download */}
-          <div className={step === 4 ? "space-y-6" : "hidden"}>
+          {/* Step 5: preview and download */}
+          <div className={step === 5 ? "space-y-6" : "hidden"}>
             <WizardSummary
               details={details}
               questions={questions}
@@ -1253,5 +1384,4 @@ function HomePage() {
     </>
   );
 }
-
 export default HomePage;

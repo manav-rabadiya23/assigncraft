@@ -10,6 +10,18 @@ import {
   lineHeightMm,
   pdfFontFor,
 } from "./textStyles";
+
+function ensureColor(style) {
+  if (!style || !style.color) return style;
+  const HEX = /^#[0-9a-f]{6}$/i;
+  const HEX3 = /^#[0-9a-f]{3}$/i;
+  const HEX8 = /^#[0-9a-f]{8}$/i;
+  let c = String(style.color).trim().toLowerCase();
+  if (HEX.test(c)) return { ...style, color: c };
+  if (HEX3.test(c)) return { ...style, color: "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] };
+  if (HEX8.test(c)) return { ...style, color: c.slice(0, 7) };
+  return { ...style, color: "#000000" };
+}
 import {
   getSelectedDetailRows,
   getSelectedFooterParts,
@@ -68,7 +80,7 @@ function getHeaderHeight(doc, details, options) {
     return 0;
   }
 
-  const style = getPartStyle(options, "headerFooter");
+  const style = ensureColor(getPartStyle(options, "headerFooter"));
   applyStyle(doc, style);
   const lines = doc.splitTextToSize(text, CONTENT_WIDTH);
 
@@ -86,7 +98,7 @@ function drawHeader(doc, details, options, pageNumber) {
     return;
   }
 
-  const style = getPartStyle(options, "headerFooter");
+  const style = ensureColor(getPartStyle(options, "headerFooter"));
   applyStyle(doc, style);
 
   const lines = doc.splitTextToSize(text, CONTENT_WIDTH);
@@ -123,7 +135,7 @@ function drawFooter(doc, details, options, pageNumber) {
     parts.push(`Page ${pageNumber}`);
   }
 
-  applyStyle(doc, getPartStyle(options, "headerFooter"));
+  applyStyle(doc, ensureColor(getPartStyle(options, "headerFooter")));
 
   doc.text(parts.join("  |  "), PAGE_WIDTH / 2, PAGE_HEIGHT - 7, {
     align: "center",
@@ -166,7 +178,7 @@ function drawDetailsTable(doc, details, options, y) {
     return y;
   }
 
-  const style = getPartStyle(options, "details");
+  const style = ensureColor(getPartStyle(options, "details"));
   const labelWidth = 52;
   const valueWidth = CONTENT_WIDTH - labelWidth;
 
@@ -247,9 +259,9 @@ function buildQuestionLines(doc, question, options, maxWidth) {
   const { statement, sections } = parseQuestionBlock(question);
   const lines = [];
 
-  const questionStyle = getPartStyle(options, "question");
-  const labelStyle = getPartStyle(options, "sampleLabel");
-  const sampleStyle = getPartStyle(options, "sample");
+  const questionStyle = ensureColor(getPartStyle(options, "question"));
+  const labelStyle = ensureColor(getPartStyle(options, "sampleLabel"));
+  const sampleStyle = ensureColor(getPartStyle(options, "sample"));
   const spacing = getLineSpacing(options);
 
   const pushPlain = (text, style, { indent = 0, gap = 0 } = {}) => {
@@ -380,8 +392,8 @@ function drawQuestionLine(doc, line, x0, baseline, maxWidth) {
 function drawQuestionTable(doc, question, index, y, details, options, state) {
   const labelWidth = 25;
   const textWidth = CONTENT_WIDTH - labelWidth - 6;
-  const labelStyle = getPartStyle(options, "labels");
-  const headingStyle = { ...labelStyle, size: labelStyle.size + 1 };
+  const labelStyle = ensureColor(getPartStyle(options, "labels"));
+  const headingStyle = ensureColor({ ...labelStyle, size: labelStyle.size + 1 });
   const pad = 2.2;
   const labelBaseline = pad + labelStyle.size * PT_TO_MM * 0.85;
 

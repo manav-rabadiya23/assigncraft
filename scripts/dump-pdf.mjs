@@ -1,21 +1,36 @@
-// Dev helper: dumps PDF text exactly like src/utils/pdfExtractor.js builds it (no OCR).
-import fs from "node:fs";
+// Reads a PDF (or TXT) from disk and returns the same text the browser extractor
+// (src/utils/pdfExtractor.js) would produce, so the parser can be tested from the
+// command line:  npm run test:parser -- path/to/questions.pdf
+// Scanned PDFs are not OCR'd here; use the website for those.
+import { readFile } from "node:fs/promises";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import { layoutPages, markBoldItems } from "../src/utils/pdfLayout.js";
 
 export async function dump(path) {
-  const data = new Uint8Array(fs.readFileSync(path));
-  const pdf = await pdfjsLib.getDocument({ data, useSystemFonts: true, verbosity: 0 }).promise;
-  const pages = [];
-  for (let p = 1; p <= pdf.numPages; p++) {
-    const page = await pdf.getPage(p);
-    const items = (await page.getTextContent()).items;
-    await page.getOperatorList();
-    pages.push(markBoldItems(items, (n) => (page.commonObjs.has(n) ? page.commonObjs.get(n) : null)));
+  if (/\.txt$/i.test(path)) return readFile(path, "utf8");
+
+  const data = new Uint8Array(await readFile(path));
+  const task = pdfjsLib.getDocument({ data, useSystemFonts: true, verbosity: 0 });
+  const pdf = await task.promise;
+  const pagesOfItems = [];
+
+  try {
+    for (let n = 1; n <= pdf.numPages; n += 1) {
+      const page = await pdf.getPage(n);
+      let items = (await page.getTextContent()).items;
+      try {
+        await page.getOperatorList();
+        items = markBoldItems(items, (name) => (page.commonObjs.has(name) ? page.commonObjs.get(name) : null));
+      } catch {
+        /* bold detection is optional */
+      }
+      pagesOfItems.push(items);
+    }
+  } finally {
+    await task.destroy();
   }
-  return layoutPages(pages).map((l) => l.join("\n")).join("\n---PAGE_BREAK---\n");
-}
-import { pathToFileURL } from "node:url";
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href && process.argv[2]) {
-  console.log(await dump(process.argv[2]));
+
+  return layoutPages(pagesOfItems)
+    .map((lines) => lines.join("\n"))
+    .join("\n---PAGE_BREAK---\n");
 }

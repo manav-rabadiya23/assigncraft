@@ -1,6 +1,8 @@
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { createWorker } from "tesseract.js";
+import { FileReadError } from "./fileErrors";
+import { MAX_OCR_PAGES } from "./questionFileConstants";
 import { layoutPages, markBoldItems } from "./pdfLayout";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -20,13 +22,19 @@ async function renderPageToCanvas(page, scale = 2) {
 }
 
 async function runOcr(pdf, onProgress) {
+  if (pdf.numPages > MAX_OCR_PAGES) {
+    throw new FileReadError(
+      `This scanned PDF has ${pdf.numPages} pages. Reading scanned pages is slow, so it is limited to ${MAX_OCR_PAGES} pages. Split the PDF into smaller parts and upload them one by one.`,
+    );
+  }
+
   const worker = await createWorker("eng", 1, {
     logger: (message) => {
       if (message.status === "recognizing text") {
         onProgress?.({
-          phase: "ocr",
+          phase: "scanned",
           progress: Math.round((message.progress || 0) * 100),
-          message: `Reading scanned page with OCR... ${Math.round(
+          message: `Reading scanned page... ${Math.round(
             (message.progress || 0) * 100,
           )}%`,
         });
@@ -39,9 +47,9 @@ async function runOcr(pdf, onProgress) {
   try {
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
       onProgress?.({
-        phase: "ocr",
+        phase: "scanned",
         progress: Math.round(((pageNumber - 1) / pdf.numPages) * 100),
-        message: `OCR page ${pageNumber} of ${pdf.numPages}...`,
+        message: `Scanning page ${pageNumber} of ${pdf.numPages}...`,
       });
 
       const page = await pdf.getPage(pageNumber);
@@ -62,7 +70,17 @@ export async function extractTextFromPdf(file, { onProgress } = {}) {
   const loadingTask = pdfjsLib.getDocument({
     data: new Uint8Array(arrayBuffer),
   });
-  const pdf = await loadingTask.promise;
+
+  try {
+    const pdf = await loadingTask.promise;
+    return await extractFromDocument(pdf, onProgress);
+  } finally {
+    // Frees the parsed document and its worker memory (it was never released before).
+    loadingTask.destroy();
+  }
+}
+
+async function extractFromDocument(pdf, onProgress) {
   const pagesOfItems = [];
 
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
@@ -107,9 +125,9 @@ export async function extractTextFromPdf(file, { onProgress } = {}) {
   }
 
   onProgress?.({
-    phase: "ocr",
+    phase: "scanned",
     progress: 0,
-    message: "Scanned PDF detected. Starting OCR...",
+    message: "Scanned PDF detected. Starting text extraction...",
   });
 
   const ocrText = await runOcr(pdf, onProgress);

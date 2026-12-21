@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import Header from "../../components/Header";
+import SEO from "../../components/SEO";
 import SiteFooter from "../../components/SiteFooter";
 import {
   QUESTION_FILE_ACCEPT,
   QUESTION_FILE_LABEL,
   isSupportedQuestionFile,
-  readQuestionFile,
-} from "../../utils/questionFileReader";
+} from "../../utils/questionFileConstants";
 import { detectQuestions } from "../../utils/questionParser";
 import { PYTHON_PARSER_CONFIG } from "../parserConfig";
 import {
@@ -96,6 +96,9 @@ export default function ContinueAssignmentPage() {
       event.target.value = "";
       return;
     }
+
+    // Dynamic import for code splitting
+    const { readQuestionFile } = await import("../../utils/questionFileReader");
 
     try {
       setIsReadingNew(true);
@@ -221,9 +224,20 @@ export default function ContinueAssignmentPage() {
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
+      <SEO
+        title="Continue Assignment – Add New Questions to a Completed Word File"
+        description="Upload a completed Word assignment and the teacher's new question file. AssignCraft finds the questions that are missing and adds them without touching your finished answers."
+        path="/continue-assignment"
+        keywords="continue assignment, add questions to completed assignment, Word assignment, AssignCraft"
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Continue Assignment", path: "/continue-assignment" },
+        ]}
+      />
+
       <Header />
 
-      <header className="bg-gradient-to-br from-indigo-700 via-violet-700 to-purple-800 text-white">
+      <section aria-label="Page introduction" className="bg-gradient-to-br from-indigo-700 via-violet-700 to-purple-800 text-white">
         <div className="mx-auto max-w-5xl px-4 pb-20 pt-12 text-center">
           <div className="mb-4 inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-indigo-100">
             Continue an Existing Assignment
@@ -237,9 +251,9 @@ export default function ContinueAssignmentPage() {
             the new ones.
           </p>
         </div>
-      </header>
+      </section>
 
-      <main className="mx-auto -mt-10 max-w-5xl space-y-6 px-4 pb-12">
+      <main id="main-content" className="mx-auto -mt-10 max-w-5xl space-y-6 px-4 pb-12">
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
           <div className="mb-5 flex items-start gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 font-bold text-white">
@@ -267,7 +281,7 @@ export default function ContinueAssignmentPage() {
                 ? "Reading completed assignment..."
                 : "Choose Completed DOCX"}
             </div>
-            <div className="mt-2 text-sm text-slate-500">
+            <div className="mt-2 text-sm text-slate-600">
               {makeFileLabel(completedFile)}
             </div>
           </label>
@@ -321,7 +335,7 @@ export default function ContinueAssignmentPage() {
                   ? "Reading and comparing questions..."
                   : "Choose Latest PDF / DOCX"}
             </div>
-            <div className="mt-2 text-sm text-slate-500">
+            <div className="mt-2 text-sm text-slate-600">
               {makeFileLabel(newQuestionsFile)}
             </div>
           </label>

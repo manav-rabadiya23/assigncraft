@@ -109,6 +109,9 @@ as code blocks / monospaced blocks.
 npm install
 npm run dev
 npm run build
+npm test                                          # unit tests
+npm run lint
 npm run test:parser -- path/to/Assignment.pdf   # prints question count + warnings
 SHOW=1 npm run test:parser -- file.pdf          # prints every parsed question
 ```
+

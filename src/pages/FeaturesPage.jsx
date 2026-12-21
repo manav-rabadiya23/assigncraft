@@ -56,7 +56,7 @@ const featureSections = [
       },
       {
         icon: FaSearch,
-        title: "OCR Support",
+        title: "Scanned PDF Support",
         text: "Process scanned PDF content when normal text extraction is not available.",
       },
       {
@@ -304,10 +304,10 @@ export default function FeaturesPage() {
   return (
     <>
       <SEO
-        title="AssignCraft Features – PDF, DOCX, OCR & Assignment Tools"
-        description="Explore AssignCraft features including PDF and DOCX support, OCR, question detection, assignment customization, header and footer options, Word and PDF export, and Jupyter tools."
+        title="AssignCraft Features – PDF, DOCX & Assignment Tools"
+        description="Explore AssignCraft features including PDF and DOCX support, scanned PDF processing, question detection, assignment customization, header and footer options, Word and PDF export, and Jupyter tools."
         path="/features"
-        keywords="AssignCraft features, PDF assignment generator, DOCX assignment generator, OCR question detection, Word assignment generator, PDF assignment tool, assignment customization, Jupyter assignment tool"
+        keywords="AssignCraft features, PDF assignment generator, DOCX assignment generator, scanned PDF question detection, Word assignment generator, PDF assignment tool, assignment customization, Jupyter assignment tool"
         breadcrumbs={[
           {
             name: "Home",
@@ -319,10 +319,10 @@ export default function FeaturesPage() {
           },
         ]}
       />
-      <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div id="top" className="min-h-screen bg-slate-50 text-slate-900">
         <Header />
 
-        <main>
+        <main id="main-content">
           {/* =====================================================
             HERO
         ===================================================== */}
@@ -340,7 +340,7 @@ export default function FeaturesPage() {
               <h1 className="mx-auto mt-6 max-w-4xl text-4xl font-black leading-tight tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
                 AssignCraft Features
                 <span className="block text-indigo-600">
-                  PDF, DOCX, OCR & Assignment Tools
+                  PDF, DOCX & Assignment Tools
                 </span>
               </h1>
               <p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-slate-600 sm:text-lg">
@@ -427,11 +427,11 @@ export default function FeaturesPage() {
                             {section.title}
                           </h2>
 
-                          <p className="mt-4 text-sm leading-7 text-white/75">
+                          <p className="mt-4 text-sm leading-7 text-white/90">
                             {section.description}
                           </p>
 
-                          <div className="mt-8 flex items-center gap-2 text-xs font-bold text-white/50">
+                          <div className="mt-8 flex items-center gap-2 text-xs font-bold text-white/90">
                             <span className="h-px w-8 bg-white/30" />
                             FEATURE AREA {section.number}
                           </div>
@@ -456,7 +456,7 @@ export default function FeaturesPage() {
                                     <Icon />
                                   </div>
 
-                                  <span className="text-xs font-black text-slate-300">
+                                  <span className="text-xs font-black text-slate-500">
                                     {String(featureIndex + 1).padStart(2, "0")}
                                   </span>
                                 </div>

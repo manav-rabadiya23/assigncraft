@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
+import SkipLink from "./SkipLink";
 
 import {
   FaFileArrowUp,
@@ -17,6 +18,7 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const mobileMenuRef = useRef(null);
+  const toggleRef = useRef(null);
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
@@ -33,6 +35,19 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
 
+  // Esc closes the open menu and puts focus back on its button.
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [mobileOpen]);
+
   const closeMobileMenu = () => {
     setMobileOpen(false);
   };
@@ -42,17 +57,18 @@ export default function Header() {
       isActive
         ? "bg-indigo-50 text-indigo-700 shadow-sm"
         : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
-    }`;
+    } focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-200`;
 
   const mobileNavClass = ({ isActive }) =>
     `flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${
       isActive
         ? "bg-indigo-50 text-indigo-700"
         : "text-slate-700 hover:bg-slate-50"
-    }`;
+    } focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-200`;
 
   return (
     <header className="sticky top-0 z-50 border-t-[3px] border-violet-600 border-b border-slate-200/80 bg-white shadow-[0_3px_14px_rgba(15,23,42,0.05)]">
+      <SkipLink />
       <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-6 px-4 py-2.5 sm:px-6 xl:px-8">
         {/* Logo + Brand */}
         <NavLink
@@ -63,7 +79,7 @@ export default function Header() {
           {/* Logo */}
           <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full sm:h-12 sm:w-12">
             <img
-              src="/assigncraft-logo.png"
+              src="/assigncraft-logo.webp"
               alt="AssignCraft"
               className="h-full w-full object-cover"
             />
@@ -83,88 +99,92 @@ export default function Header() {
         </NavLink>
 
         {/* Desktop Navigation */}
-        <nav className="hidden min-w-0 items-center gap-0.5 lg:flex xl:gap-1">
+        <nav className="hidden min-w-0 items-center gap-0.5 xl:flex xl:gap-1" aria-label="Main navigation">
           {/* Home */}
           <NavLink to="/" end className={navClass}>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap xl:gap-2">
-              <FaHouse className="text-[12px]" />
+              <FaHouse className="text-[12px]" aria-hidden="true" />
               Home
             </span>
           </NavLink>
 
           {/* How It Works */}
-          <NavLink to="/how-it-works" className={navClass}>
+          <NavLink to="/how-it-works" className={navClass} aria-label="How It Works">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap xl:gap-2">
-              <FaCircleInfo className="text-[12px]" />
+              <FaCircleInfo className="text-[12px]" aria-hidden="true" />
               How It Works
             </span>
           </NavLink>
 
           {/* Why AssignCraft */}
-          <NavLink to="/why-assigncraft" className={navClass}>
+          <NavLink to="/why-assigncraft" className={navClass} aria-label="Why AssignCraft">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap xl:gap-2">
-              <FaBolt className="text-[12px]" />
+              <FaBolt className="text-[12px]" aria-hidden="true" />
               Why AssignCraft
             </span>
           </NavLink>
 
           {/* Features - Direct Link */}
-          <NavLink to="/features" className={navClass}>
+          <NavLink to="/features" className={navClass} aria-label="Features">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap xl:gap-2">
-              <FaWandMagicSparkles className="text-[12px]" />
+              <FaWandMagicSparkles className="text-[12px]" aria-hidden="true" />
               Features
             </span>
           </NavLink>
 
           {/* Merge Assignment */}
-          <NavLink to="/continue-assignment" className={navClass}>
+          <NavLink to="/continue-assignment" className={navClass} aria-label="Merge Assignment">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap xl:gap-2">
-              <FaFileArrowUp className="text-[12px]" />
+              <FaFileArrowUp className="text-[12px]" aria-hidden="true" />
               Merge Assignment
             </span>
           </NavLink>
 
           {/* Jupyter Tools */}
-          <NavLink to="/jupyter-tools" className={navClass}>
+          <NavLink to="/jupyter-tools" className={navClass} aria-label="Jupyter Tools">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap xl:gap-2">
-              <FaListCheck className="text-[12px]" />
+              <FaListCheck className="text-[12px]" aria-hidden="true" />
               Jupyter Tools
             </span>
           </NavLink>
 
           {/* About Us */}
-          <NavLink to="/about" className={navClass}>
+          <NavLink to="/about" className={navClass} aria-label="About Us">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap xl:gap-2">
-              <FaUserGroup className="text-[12px]" />
+              <FaUserGroup className="text-[12px]" aria-hidden="true" />
               About Us
             </span>
           </NavLink>
         </nav>
 
         {/* Mobile Menu */}
-        <div ref={mobileMenuRef} className="relative lg:hidden">
+        <div ref={mobileMenuRef} className="relative xl:hidden">
           {/* Mobile Menu Button */}
           <button
+            ref={toggleRef}
             type="button"
             onClick={() => setMobileOpen((current) => !current)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-slate-700 shadow-sm transition active:scale-95"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-slate-700 shadow-sm transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 active:scale-95"
             aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
           >
-            {mobileOpen ? <FaXmark /> : <FaBars />}
+            {mobileOpen ? <FaXmark aria-hidden="true" /> : <FaBars aria-hidden="true" />}
           </button>
 
           {/* Mobile Navigation Panel */}
           {mobileOpen && (
-            <div className="absolute right-0 top-[calc(100%+12px)] z-[200] w-[min(330px,calc(100vw-24px))] max-h-[calc(100vh-90px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2.5 shadow-[0_20px_60px_rgba(15,23,42,0.20)]">
+            <div id="mobile-navigation" className="absolute right-0 top-[calc(100%+12px)] z-[200] w-[min(330px,calc(100vw-24px))] max-h-[calc(100vh-90px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2.5 shadow-[0_20px_60px_rgba(15,23,42,0.20)]" role="navigation" aria-label="Mobile navigation">
               {/* Home */}
               <NavLink
                 to="/"
                 end
                 onClick={closeMobileMenu}
                 className={mobileNavClass}
+                aria-label="Home"
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                  <FaHouse />
+                  <FaHouse aria-hidden="true" />
                 </div>
                 Home
               </NavLink>
@@ -174,9 +194,10 @@ export default function Header() {
                 to="/how-it-works"
                 onClick={closeMobileMenu}
                 className={mobileNavClass}
+                aria-label="How It Works"
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                  <FaCircleInfo />
+                  <FaCircleInfo aria-hidden="true" />
                 </div>
                 How It Works
               </NavLink>
@@ -186,9 +207,10 @@ export default function Header() {
                 to="/why-assigncraft"
                 onClick={closeMobileMenu}
                 className={mobileNavClass}
+                aria-label="Why AssignCraft"
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                  <FaBolt />
+                  <FaBolt aria-hidden="true" />
                 </div>
                 Why AssignCraft
               </NavLink>
@@ -198,9 +220,10 @@ export default function Header() {
                 to="/features"
                 onClick={closeMobileMenu}
                 className={mobileNavClass}
+                aria-label="Features"
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                  <FaWandMagicSparkles />
+                  <FaWandMagicSparkles aria-hidden="true" />
                 </div>
                 Features
               </NavLink>
@@ -210,9 +233,10 @@ export default function Header() {
                 to="/continue-assignment"
                 onClick={closeMobileMenu}
                 className={mobileNavClass}
+                aria-label="Merge Assignment"
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                  <FaFileArrowUp />
+                  <FaFileArrowUp aria-hidden="true" />
                 </div>
                 Merge Assignment
               </NavLink>
@@ -222,9 +246,10 @@ export default function Header() {
                 to="/jupyter-tools"
                 onClick={closeMobileMenu}
                 className={mobileNavClass}
+                aria-label="Jupyter Tools"
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                  <FaListCheck />
+                  <FaListCheck aria-hidden="true" />
                 </div>
                 Jupyter Tools
               </NavLink>
@@ -234,9 +259,10 @@ export default function Header() {
                 to="/about"
                 onClick={closeMobileMenu}
                 className={mobileNavClass}
+                aria-label="About Us"
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                  <FaUserGroup />
+                  <FaUserGroup aria-hidden="true" />
                 </div>
                 About Us
               </NavLink>

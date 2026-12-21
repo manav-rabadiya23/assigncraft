@@ -9,8 +9,7 @@ import {
   QUESTION_FILE_ACCEPT,
   QUESTION_FILE_LABEL,
   isSupportedQuestionFile,
-  readQuestionFile,
-} from "../../utils/questionFileReader";
+} from "../../utils/questionFileConstants";
 import { detectQuestions } from "../../utils/questionParser";
 import { PYTHON_PARSER_CONFIG } from "../parserConfig";
 import {
@@ -29,7 +28,6 @@ import {
   readNotebookFile,
 } from "../utils/jupyterNotebook";
 
-import { generateNotebookPdf } from "../utils/notebookPdf";
 
 async function extractQuestionsFromTeacherFile(file, setProgress) {
   if (!file) {
@@ -41,6 +39,9 @@ async function extractQuestionsFromTeacherFile(file, setProgress) {
       `Only ${QUESTION_FILE_LABEL} question files are supported.`,
     );
   }
+
+  // Dynamic import for code splitting
+  const { readQuestionFile } = await import("../../utils/questionFileReader");
 
   const { text } = await readQuestionFile(file, {
     onProgress: ({ message }) => setProgress?.(message || ""),
@@ -159,6 +160,8 @@ export default function JupyterToolsPage() {
     studentDetails.course,
     studentDetails.division,
     studentDetails.semester,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    studentDetails,
   ]);
 
   const [pdfOptions, setPdfOptions] = useState({
@@ -484,6 +487,8 @@ export default function JupyterToolsPage() {
 
       const baseName = pdfNotebookFile.name.replace(/\.ipynb$/i, "");
 
+      // Loaded only when someone converts a notebook: it brings the 390 KB PDF library with it.
+      const { generateNotebookPdf } = await import("../utils/notebookPdf");
       await generateNotebookPdf(pdfNotebook, {
         fileName: baseName,
         title: baseName,
@@ -525,7 +530,7 @@ export default function JupyterToolsPage() {
         ]}
       />
 
-      <header className="bg-gradient-to-br from-indigo-700 via-violet-700 to-purple-800 text-white">
+      <section aria-label="Page introduction" className="bg-gradient-to-br from-indigo-700 via-violet-700 to-purple-800 text-white">
         <div className="mx-auto max-w-5xl px-4 pb-20 pt-12 text-center">
           <div className="mb-4 inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-indigo-100">
             Python Assignment Tools
@@ -539,9 +544,9 @@ export default function JupyterToolsPage() {
             cells and convert completed notebooks to PDF.
           </p>
         </div>
-      </header>
+      </section>
 
-      <main className="mx-auto -mt-10 max-w-5xl space-y-6 px-4 pb-12">
+      <main id="main-content" className="mx-auto -mt-10 max-w-5xl space-y-6 px-4 pb-12">
         {/* Mode Selection */}
         <section className="grid gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-xl sm:grid-cols-3">
           <button
@@ -637,7 +642,7 @@ export default function JupyterToolsPage() {
                   <button
                     type="button"
                     onClick={forgetSavedDetails}
-                    className="font-semibold text-indigo-600 underline underline-offset-2 hover:text-indigo-800"
+                    className="py-2 font-semibold text-indigo-600 underline underline-offset-2 hover:text-indigo-800"
                   >
                     Clear saved details
                   </button>
@@ -647,11 +652,12 @@ export default function JupyterToolsPage() {
               <div className="grid gap-5 sm:grid-cols-2">
                 {/* Assignment Number */}
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="jt-assignment-number">
                     Assignment Number
                   </label>
 
                   <input
+                    id="jt-assignment-number"
                     type="text"
                     value={studentDetails.assignmentNumber}
                     onChange={(event) =>
@@ -667,11 +673,12 @@ export default function JupyterToolsPage() {
 
                 {/* ID */}
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="jt-id">
                     ID
                   </label>
 
                   <input
+                    id="jt-id"
                     type="text"
                     value={studentDetails.id}
                     onChange={(event) =>
@@ -684,11 +691,12 @@ export default function JupyterToolsPage() {
 
                 {/* Name */}
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="jt-name">
                     Name
                   </label>
 
                   <input
+                    id="jt-name"
                     type="text"
                     value={studentDetails.name}
                     onChange={(event) =>
@@ -701,11 +709,12 @@ export default function JupyterToolsPage() {
 
                 {/* Course */}
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="jt-course">
                     Course
                   </label>
 
                   <input
+                    id="jt-course"
                     type="text"
                     value={studentDetails.course}
                     onChange={(event) =>
@@ -718,11 +727,12 @@ export default function JupyterToolsPage() {
 
                 {/* Semester */}
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="jt-semester">
                     Semester
                   </label>
 
                   <input
+                    id="jt-semester"
                     type="text"
                     value={studentDetails.semester}
                     onChange={(event) =>
@@ -735,11 +745,12 @@ export default function JupyterToolsPage() {
 
                 {/* Division */}
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="jt-division">
                     Division
                   </label>
 
                   <input
+                    id="jt-division"
                     type="text"
                     value={studentDetails.division}
                     onChange={(event) =>

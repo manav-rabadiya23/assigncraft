@@ -477,7 +477,7 @@ export default function JupyterToolsPage() {
   const continueStartNumber = (oldNotebookInfo?.lastQuestionNumber || 0) + 1;
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
+    <div id="top" className="min-h-screen bg-slate-100 text-slate-900">
       <Header />
       <SEO
         title="Jupyter Tools – Python Assignment Notebook Generator"

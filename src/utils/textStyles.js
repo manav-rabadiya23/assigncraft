@@ -94,14 +94,15 @@ export const LINE_SPACINGS = [
 ];
 export const COLOR_SWATCHES = [
   "#000000",
-  "#374151",
-  "#1f3a5f",
-  "#1d4ed8",
-  "#0f766e",
-  "#15803d",
-  "#b45309",
-  "#b91c1c",
-  "#7e22ce",
+  "#1e293b",
+  "#1e3a8a",
+  "#2563eb",
+  "#0d9488",
+  "#16a34a",
+  "#ca8a04",
+  "#dc2626",
+  "#9333ea",
+  "#ec4899",
 ];
 
 const part = (font, size, extra = {}) => ({
@@ -164,6 +165,20 @@ export const PRESETS = {
       headerFooter: part("Arial", 8, { align: "center" }),
     },
   },
+  elegant: {
+    label: "Elegant",
+    description: "Serif fonts with sophisticated colors",
+    lineSpacing: 1.2,
+    parts: {
+      title: part("Georgia", 22, { bold: true, align: "center", color: "#1e293b" }),
+      details: part("Georgia", 11, { color: "#1e293b" }),
+      labels: part("Georgia", 11, { bold: true, color: "#1e3a8a" }),
+      question: part("Georgia", 12, { color: "#1e293b" }),
+      sampleLabel: part("Georgia", 11, { bold: true, color: "#2563eb" }),
+      sample: part("Consolas", 10, { color: "#334155" }),
+      headerFooter: part("Georgia", 9, { align: "center", color: "#64748b" }),
+    },
+  },
 };
 
 export const DEFAULT_PRESET = "classic";
@@ -171,10 +186,27 @@ export const DEFAULT_PRESET = "classic";
 /* ------------------------------ normalising ------------------------------ */
 
 const HEX = /^#[0-9a-f]{6}$/i;
+const HEX3 = /^#[0-9a-f]{3}$/i;
+const HEX8 = /^#[0-9a-f]{8}$/i;
 
-function cleanPart(value, fallback) {
+export function normalizeColor(color) {
+  if (!color || typeof color !== "string") return null;
+  const c = color.trim().toLowerCase();
+  if (HEX.test(c)) return c;
+  if (HEX3.test(c)) {
+    return "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+  }
+  if (HEX8.test(c)) {
+    return c.slice(0, 7);
+  }
+  return null;
+}
+
+export function cleanPart(value, fallback) {
   const source = value && typeof value === "object" ? value : {};
   const size = Number(source.size);
+
+  const normalizedColor = normalizeColor(source.color);
 
   return {
     font: FONT_OPTIONS.some((font) => font.name === source.font)
@@ -191,9 +223,7 @@ function cleanPart(value, fallback) {
       typeof source.underline === "boolean"
         ? source.underline
         : fallback.underline,
-    color: HEX.test(source.color || "")
-      ? source.color.toLowerCase()
-      : fallback.color,
+    color: normalizedColor || fallback.color,
     align: ["left", "center", "right", "justify"].includes(source.align)
       ? source.align
       : fallback.align,
@@ -266,22 +296,57 @@ export function saveTextStyle(style) {
   }
 }
 
+/** Debug: Log current textStyle colors from localStorage or state */
+export function debugTextStyleColors(getDocumentOptions) {
+  const style = getDocumentOptions?.textStyle || loadSavedTextStyle();
+  const normalized = normalizeTextStyle(style);
+  console.table({
+    title: normalized.parts.title?.color,
+    details: normalized.parts.details?.color,
+    labels: normalized.parts.labels?.color,
+    question: normalized.parts.question?.color,
+    sampleLabel: normalized.parts.sampleLabel?.color,
+    sample: normalized.parts.sample?.color,
+    headerFooter: normalized.parts.headerFooter?.color,
+  });
+  return normalized.parts;
+}
+
+// Expose globally for console debugging
+if (typeof window !== "undefined") {
+  window.__debugTextStyleColors = (getDocOpts) => debugTextStyleColors(getDocOpts);
+}
+
 /* --------------------------- output-specific helpers --------------------------- */
 
+function normalizeOutputColor(hex) {
+  if (!hex || typeof hex !== "string") return "#000000";
+  const c = hex.trim().toLowerCase();
+  const HEX = /^#[0-9a-f]{6}$/i;
+  const HEX3 = /^#[0-9a-f]{3}$/i;
+  const HEX8 = /^#[0-9a-f]{8}$/i;
+  if (HEX.test(c)) return c;
+  if (HEX3.test(c)) return "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+  if (HEX8.test(c)) return c.slice(0, 7);
+  return "#000000";
+}
+
 export const hexToRgb = (hex) => {
-  const value = HEX.test(hex || "") ? hex.slice(1) : "000000";
+  const normalized = normalizeOutputColor(hex);
+  const value = normalized.slice(1);
   return [0, 2, 4].map((index) => parseInt(value.slice(index, index + 2), 16));
 };
 
 /** Properties for a docx TextRun. `extra.bold` forces bold (e.g. **bold** text). */
 export function wordRunProps(style, extra = {}) {
+  const normalizedColor = normalizeOutputColor(style.color);
   return {
     font: style.font,
     size: Math.round(style.size * 2), // Word measures in half-points
     bold: Boolean(style.bold || extra.bold),
     italics: Boolean(style.italic),
     underline: style.underline ? {} : undefined,
-    color: style.color.slice(1).toUpperCase(),
+    color: normalizedColor.slice(1).toUpperCase(),
   };
 }
 

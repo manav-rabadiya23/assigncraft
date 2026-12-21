@@ -82,6 +82,7 @@ function FieldList({ area, options, customDetails, onToggle, onReorder }) {
             <input
               type="checkbox"
               checked={Boolean(fieldState?.[key])}
+              aria-label={`Show ${field.label} in the document`}
               onChange={() => onToggle(key)}
               className={`h-4 w-4 ${field.custom ? "accent-violet-600" : "accent-indigo-600"}`}
             />
@@ -511,6 +512,7 @@ export default function DocumentOptions({
               onKeyDown={(event) => {
                 if (event.key === "Enter") addSection();
               }}
+              aria-label="New answer section name"
               placeholder="Example: Algorithm, Explanation, Result"
               className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm"
             />

@@ -133,7 +133,7 @@ export default function QuestionsSection({
                   <button
                     type="button"
                     onClick={() => onDelete(index)}
-                    className="rounded-lg px-3 py-1.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                    className="rounded-lg px-3 py-1.5 text-sm font-semibold text-red-700 transition hover:bg-red-50"
                   >
                     Delete
                   </button>
@@ -146,6 +146,7 @@ export default function QuestionsSection({
                   Math.max(4, question.split("\n").length + 1),
                 )}
                 value={question}
+                aria-label={`Question ${index + 1} text`}
                 placeholder='Question text. Add a blank line, then "Sample Input:" and "Expected Output:" if you want them shown.'
                 onChange={(event) => onUpdate(index, event.target.value)}
                 className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"

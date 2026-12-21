@@ -33,7 +33,7 @@ function describeReport(report) {
         `${file.questions} question(s) found`,
         file.confidence !== undefined ? `confidence ${file.confidence}%` : "",
         file.style ? `numbering style: ${file.style}` : "",
-        file.usedOcr ? "read with OCR" : "",
+        file.usedOcr ? "read as scanned" : "",
         file.error ? `error: ${file.error}` : "",
         file.warnings?.length ? `warnings: ${file.warnings.join(" ")}` : "",
       ];
@@ -176,7 +176,7 @@ export default function ContactSection() {
     }
   };
 
-  const send = (channel) => {
+  const send = (_channel) => {
     const found = validate();
     setErrors(found);
 
@@ -235,31 +235,31 @@ export default function ContactSection() {
     <section
       id="contact"
       ref={sectionRef}
-      className="bg-slate-50 px-4 py-16 sm:py-20"
+      className="bg-slate-50 px-4 py-6 sm:py-10"
     >
       <div className="mx-auto max-w-6xl">
-        <header className="mx-auto mb-10 max-w-2xl text-center">
+        <header className="mx-auto mb-6 max-w-2xl text-center">
           <p className="text-xs font-black uppercase tracking-widest text-indigo-600">
             Contact
           </p>
-          <h2 className="mt-2 text-3xl font-black text-slate-900 sm:text-4xl">
+          <h2 className="mt-1 text-xl font-black text-slate-900 sm:text-2xl">
             Facing a problem?
           </h2>
-          <p className="mt-3 text-slate-600">
+          <p className="mt-1.5 text-slate-600">
             Tell me what went wrong, a file that was not read correctly, or an
             idea you would like to see. I read every message and will reply.
           </p>
         </header>
 
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-300/30 lg:grid lg:grid-cols-[340px_1fr]">
-          <aside className="bg-gradient-to-br from-indigo-600 to-violet-700 p-8 text-white sm:p-10">
-            <h3 className="text-xl font-black">Contact details</h3>
-            <p className="mt-2 text-sm leading-6 text-indigo-100">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg lg:grid lg:grid-cols-[280px_1fr]">
+          <aside className="bg-gradient-to-br from-indigo-600 to-violet-700 p-3 sm:p-5 text-white">
+            <h3 className="text-lg font-black">Contact details</h3>
+            <p className="mt-2 text-sm leading-5 text-indigo-100">
               Write your message and send it via email. Your email app opens
               with everything already written — just press Send.
             </p>
 
-            <ul className="mt-8 space-y-3">
+            <ul className="mt-6 space-y-3">
               <ContactLine
                 icon={<FaPhoneAlt />}
                 label="Phone"
@@ -276,19 +276,19 @@ export default function ContactSection() {
               )}
             </ul>
 
-            <p className="mt-8 rounded-2xl bg-white/10 p-4 text-xs leading-5 text-indigo-100">
-              Tip: for a file that was read wrongly, choose “A file or format is
-              not read correctly” so its details are attached.
+            <p className="mt-4 rounded-lg bg-white/10 p-2 text-xs leading-5 text-indigo-100">
+              Tip: for a file that was read wrongly, choose "A file or format is
+              not read correctly" so its details are attached.
             </p>
           </aside>
 
           <form
             onSubmit={(event) => event.preventDefault()}
             noValidate
-            className="p-6 sm:p-10"
+            className="p-3 sm:p-6"
           >
             {report && (
-              <div className="mb-6 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-900">
+              <div className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-900">
                 <p className="font-bold">Details of your file are attached</p>
                 <pre className="mt-2 whitespace-pre-wrap font-mono text-xs">
                   {reportSummary}
@@ -313,7 +313,7 @@ export default function ContactSection() {
               </div>
             )}
 
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Field
                 id="contact-topic"
                 label="What is it about?"
@@ -422,12 +422,11 @@ export default function ContactSection() {
                 label="Describe the problem"
                 required
                 error={errors.message}
-                hint={`Please do not include passwords. ${form.message.length}/2000`}
                 className="sm:col-span-2"
               >
                 <textarea
                   id="contact-message"
-                  rows={6}
+                  rows={4}
                   value={form.message}
                   onChange={(event) => update("message", event.target.value)}
                   aria-invalid={Boolean(errors.message)}
@@ -435,7 +434,7 @@ export default function ContactSection() {
                     errors.message ? "contact-message-error" : undefined
                   }
                   placeholder="What did you do, what did you expect, and what happened instead?"
-                  className={`${inputClass} h-auto resize-y py-3 leading-6 ${errors.message ? "border-red-400" : ""}`}
+                  className={`${inputClass} h-auto resize-y py-2 leading-5 ${errors.message ? "border-red-400" : ""}`}
                   maxLength={2000}
                 />
               </Field>
@@ -470,18 +469,18 @@ export default function ContactSection() {
               </div>
             )}
 
-            <div className="mt-6">
+            <div className="mt-4">
               <button
                 type="button"
                 onClick={() => send("email")}
-                className="flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-indigo-600 px-6 text-base font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white shadow-lg shadow-indigo-200/50 transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300"
               >
                 <FaEnvelope aria-hidden="true" />
                 Send to Email
               </button>
             </div>
 
-            <p className="mt-4 text-center text-xs text-slate-500">
+            <p className="mt-3 text-center text-xs text-slate-500">
               This opens your email app with the message already written —
               just press Send. Your mobile number and email will be visible
               to me so I can reply.

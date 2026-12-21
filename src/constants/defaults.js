@@ -1,7 +1,7 @@
 export const PROFILE_STORAGE_KEY = "assignment-generator-profile";
 
 export const PORTFOLIO_URL = "https://rabadiya-manav.vercel.app";
-export const DEVLOKS_URL = "https://devlok-team.vercel.app";
+export const ORGANIZATION_NAME = "AssignCraft";
 
 export const EMPTY_DETAILS = {
   courseName: "",

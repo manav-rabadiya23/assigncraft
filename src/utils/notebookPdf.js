@@ -50,7 +50,8 @@ function outputText(output) {
     if (Array.isArray(output.traceback) && output.traceback.length) {
       return fixCommonEncoding(
         output.traceback
-          .map((line) => String(line).replace(/\x1b\[[0-9;]*m/g, ""))
+          // eslint-disable-next-line no-control-regex
+        .map((line) => String(line).replace(/\u001b\[[0-9;]*m/g, ""))
           .join("\n"),
       );
     }

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { DEVLOKS_URL, PORTFOLIO_URL } from "../constants/defaults";
+import { PORTFOLIO_URL, ORGANIZATION_NAME } from "../constants/defaults";
 
 export default function SiteFooter() {
   return (
@@ -15,7 +15,7 @@ export default function SiteFooter() {
                 className="shrink-0"
               >
                 <img
-                  src="/manav-rabadiya.jpeg"
+                  src="/manav-rabadiya.webp"
                   alt="Manav Rabadiya"
                   className="h-16 w-16 rounded-xl border-2 border-white object-cover shadow-md"
                 />
@@ -41,60 +41,41 @@ export default function SiteFooter() {
                   rel="noopener noreferrer"
                   className="mt-2 inline-flex rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
                 >
-                  View Portfolio ↗
+                  View Portfolio &rarr;
                 </a>
               </div>
             </div>
 
             <div className="flex items-center gap-4 p-4">
-              <a
-                href={DEVLOKS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="shrink-0"
-              >
-                <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-slate-200 bg-white p-2 shadow-md">
+              <a href="/" className="shrink-0">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full">
                   <img
-                    src="/devloks-favicon.png"
-                    alt="DEVLOKS Logo"
-                    className="h-full w-full object-contain"
+                    src="/assigncraft-logo.webp"
+                    alt="AssignCraft"
+                    className="h-full w-full object-cover"
                   />
                 </div>
               </a>
-              <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-violet-600">
-                  Presented By
+              <div className="min-w-0">
+                <p className="whitespace-nowrap font-poppins text-[21px] font-bold tracking-[-0.3px] sm:text-[25px]">
+                  <span className="text-slate-900">Assign</span>
+                  <span className="text-indigo-600">Craft</span>
                 </p>
-                <a
-                  href={DEVLOKS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-0.5 block text-base font-bold text-slate-900 hover:text-violet-600"
-                >
-                  DEVLOKS
-                </a>
-                <p className="mt-1 text-xs leading-5 text-slate-500">
-                  Modern websites and digital solutions
+
+                <p className="whitespace-nowrap text-[10px] font-semibold italic tracking-wide text-slate-500 sm:text-sm">
+                  From Questions to Document
                 </p>
-                <a
-                  href={DEVLOKS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 inline-flex rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700"
-                >
-                  Visit DEVLOKS ↗
-                </a>
               </div>
             </div>
           </div>
         </div>
 
         <p className="mt-4 text-center text-[11px] leading-5 text-slate-500">
-          © {new Date().getFullYear()} AssignCraft · Developed by Manav Rabadiya
-          · Presented by DEVLOKS ·{" "}
+          &copy; {new Date().getFullYear()} {ORGANIZATION_NAME} &middot;
+          Developed by Manav Rabadiya &middot;{" "}
           <Link
             to="/about#contact"
-            className="font-semibold text-slate-300 underline underline-offset-2 hover:text-white"
+            className="font-semibold text-indigo-600 underline underline-offset-2 hover:text-indigo-800"
           >
             Report a problem
           </Link>

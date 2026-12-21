@@ -1,4 +1,5 @@
-import { DEVLOKS_URL, PORTFOLIO_URL } from "../constants/defaults";
+import { PORTFOLIO_URL, ORGANIZATION_NAME } from "../constants/defaults";
+import { FaGlobe } from "react-icons/fa";
 
 const features = [
   {
@@ -296,48 +297,45 @@ export function SiteInformationSections() {
                 rel="noopener noreferrer"
                 className="mt-3 inline-flex rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-700"
               >
-                View Portfolio ↗
+                View Portfolio &rarr;
               </a>
             </div>
           </div>
 
-          {/* DEVLOKS */}
+          {/* ORGANIZATION */}
           <div className="flex items-center gap-4 p-5">
             <a
-              href={DEVLOKS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/"
               className="shrink-0"
             >
               <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-200 bg-white p-3 shadow-md transition hover:scale-105">
                 <img
-                  src="/devloks-favicon.png"
-                  alt="DEVLOKS Logo"
+                  src="/assigncraft-logo.webp"
+                  alt={`${ORGANIZATION_NAME} Logo`}
                   className="h-full w-full object-contain"
                 />
               </div>
             </a>
 
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-violet-600">
-                Presented By
+              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-indigo-600">
+                <FaGlobe />
+                Organization
               </p>
 
               <h3 className="mt-1 text-lg font-black text-slate-900">
-                DEVLOKS
+                {ORGANIZATION_NAME}
               </h3>
 
               <p className="mt-1 text-xs leading-5 text-slate-500">
-                Your Vision. Our Code. Real Results.
+                Smart PDF & Word Assignment Tool
               </p>
 
               <a
-                href={DEVLOKS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex rounded-lg bg-violet-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-violet-700"
+                href="/"
+                className="mt-3 inline-flex rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-700"
               >
-                Visit DEVLOKS ↗
+                Visit {ORGANIZATION_NAME} &rarr;
               </a>
             </div>
           </div>

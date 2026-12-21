@@ -6,7 +6,6 @@ import {
   FaGlobe,
   FaGraduationCap,
   FaPhoneAlt,
-  FaInstagram,
   FaLightbulb,
   FaUser,
 } from "react-icons/fa";
@@ -15,7 +14,7 @@ import ContactSection from "../components/ContactSection";
 import Header from "../components/Header";
 import SiteFooter from "../components/SiteFooter";
 import { OWNER_PHONE_DISPLAY, OWNER_PHONE_LINK } from "../constants/contact";
-import { DEVLOKS_URL, PORTFOLIO_URL } from "../constants/defaults";
+import { PORTFOLIO_URL } from "../constants/defaults";
 
 export default function AboutPage() {
   return (
@@ -43,7 +42,7 @@ export default function AboutPage() {
             name: "Manav Rabadiya",
             jobTitle: "Frontend Developer",
             url: "https://assigncraft.vercel.app/about",
-            image: "https://assigncraft.vercel.app/manav-rabadiya.jpeg",
+            image: "https://assigncraft.vercel.app/manav-rabadiya.webp",
             worksFor: {
               "@id": "https://assigncraft.vercel.app/#organization",
             },
@@ -51,10 +50,10 @@ export default function AboutPage() {
         ]}
       />
 
-      <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div id="top" className="min-h-screen bg-slate-50 text-slate-900">
         <Header />
 
-        <main>
+        <main id="main-content">
           {/* Hero */}
           <section className="relative overflow-hidden bg-white">
             <div className="absolute left-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-violet-100 blur-3xl" />
@@ -85,13 +84,13 @@ export default function AboutPage() {
                 <div className="bg-gradient-to-br from-indigo-600 to-violet-700 p-7 text-white">
                   <div className="flex items-center gap-4">
                     <img
-                      src="/manav-rabadiya.jpeg"
+                      src="/manav-rabadiya.webp"
                       alt="Manav Rabadiya"
                       className="h-24 w-24 rounded-3xl border-4 border-white/20 object-cover shadow-xl"
                     />
 
                     <div>
-                      <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-indigo-200">
+                      <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-indigo-100">
                         <FaUser />
                         Developed By
                       </div>
@@ -155,27 +154,28 @@ export default function AboutPage() {
                 </div>
               </article>
 
-              {/* DEVLOKS */}
+              {/* ORGANIZATION */}
               <article className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
-                <div className="bg-slate-950 p-7 text-white">
+                <div className="bg-indigo-600 p-7 text-white">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-white p-4 shadow-xl">
+                    <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-white/10 p-4 shadow-xl">
                       <img
-                        src="/devloks-favicon.png"
-                        alt="DEVLOKS Logo"
+                        src="/assigncraft-logo.webp"
+                        alt="AssignCraft Logo"
                         className="h-full w-full object-contain"
                       />
                     </div>
 
                     <div>
-                      <div className="text-xs font-black uppercase tracking-[0.16em] text-violet-300">
-                        Presented By
+                      <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-indigo-100">
+                        <FaGlobe />
+                        Organization
                       </div>
 
-                      <h2 className="mt-2 text-2xl font-black">DEVLOKS</h2>
+                      <h2 className="mt-2 text-2xl font-black">AssignCraft</h2>
 
-                      <p className="mt-1 text-sm text-slate-300">
-                        Your Vision. Our Code. Real Results.
+                      <p className="mt-1 text-sm text-indigo-100">
+                        Smart PDF & Word Assignment Tool
                       </p>
                     </div>
                   </div>
@@ -183,30 +183,28 @@ export default function AboutPage() {
 
                 <div className="p-7">
                   <p className="text-sm leading-7 text-slate-600">
-                    DEVLOKS represents the development and presentation side of
-                    AssignCraft, focused on building practical digital products
-                    and student-oriented solutions.
+                    AssignCraft is a student-focused assignment document
+                    generator developed to simplify question organization,
+                    document formatting and assignment preparation.
                   </p>
 
                   <div className="mt-5 flex flex-wrap gap-3">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-2 text-xs font-bold text-violet-700">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700">
                       <FaGlobe />
-                      Digital Products
+                      Web Application
                     </span>
 
                     <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700">
-                      <FaInstagram />
-                      DEVLOKS
+                      <FaCode />
+                      Open Source
                     </span>
                   </div>
 
                   <a
-                    href={DEVLOKS_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-6 inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+                    href="/"
+                    className="mt-6 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-indigo-700"
                   >
-                    Visit DEVLOKS
+                    Visit AssignCraft
                     <FaExternalLinkAlt className="text-xs" />
                   </a>
                 </div>

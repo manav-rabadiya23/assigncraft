@@ -91,10 +91,10 @@ export default function WhyAssignCraftPage() {
           },
         ]}
       />
-      <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div id="top" className="min-h-screen bg-slate-50 text-slate-900">
         <Header />
 
-        <main>
+        <main id="main-content">
           {/* =========================================================
             HERO
         ========================================================= */}
@@ -267,7 +267,7 @@ export default function WhyAssignCraftPage() {
                     </div>
 
                     <div>
-                      <p className="text-xs font-black uppercase tracking-wider text-slate-400">
+                      <p className="text-xs font-black uppercase tracking-wider text-slate-600">
                         Manual process
                       </p>
 
@@ -294,7 +294,7 @@ export default function WhyAssignCraftPage() {
                             {item.text}
                           </span>
 
-                          <span className="ml-auto text-xs font-black text-slate-300">
+                          <span className="ml-auto text-xs font-black text-slate-500">
                             0{index + 1}
                           </span>
                         </div>
@@ -362,7 +362,7 @@ export default function WhyAssignCraftPage() {
                             {item}
                           </span>
 
-                          <span className="ml-auto text-xs font-black text-indigo-200">
+                          <span className="ml-auto text-xs font-black text-indigo-600">
                             0{index + 1}
                           </span>
                         </div>

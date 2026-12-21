@@ -17,7 +17,7 @@ export default function HomeHero() {
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-violet-50 backdrop-blur">
             <FaShieldHalved className="text-[12px]" />
-            Browser-based PDF, OCR & Word Assignment Tool
+            Browser-based PDF & Word Assignment Tool
           </div>
 
           <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[1.04] tracking-[-0.04em] sm:text-5xl lg:text-[58px]">

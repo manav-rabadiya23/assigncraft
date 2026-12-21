@@ -26,7 +26,7 @@ const steps = [
     points: [
       "PDF and DOCX support",
       "Upload your assignment question file",
-      "OCR support for scanned PDFs",
+      "Scanned PDF support",
     ],
   },
   {
@@ -130,10 +130,10 @@ export default function HowItWorksPage() {
         ]}
       />
 
-      <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div id="top" className="min-h-screen bg-slate-50 text-slate-900">
         <Header />
 
-        <main>
+        <main id="main-content">
           {/* Hero */}
           <section className="relative overflow-hidden border-b border-slate-200 bg-white">
             <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-indigo-100/70 blur-3xl" />

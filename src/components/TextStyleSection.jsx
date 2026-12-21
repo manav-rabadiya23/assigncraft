@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   COLOR_SWATCHES,
   FONT_OPTIONS,
@@ -146,17 +146,38 @@ function LivePreview({ style }) {
 
 export default function TextStyleSection({ options, onChange }) {
   const [selectedKey, setSelectedKey] = useState("question");
+  const selectedKeyRef = useRef(selectedKey);
+  selectedKeyRef.current = selectedKey;
 
   const style = normalizeTextStyle(options.textStyle);
   const part = style.parts[selectedKey];
   const partInfo = STYLE_PARTS.find((item) => item.key === selectedKey);
   const customised = !isPresetUnchanged(style);
 
-  const updatePart = (changes) =>
+  const updatePart = (changes, explicitKey) => {
+    const nextChanges = { ...changes };
+    const targetKey = explicitKey || selectedKeyRef.current;
+    if (nextChanges.color) {
+      const c = nextChanges.color.trim().toLowerCase();
+      const HEX = /^#[0-9a-f]{6}$/i;
+      const HEX3 = /^#[0-9a-f]{3}$/i;
+      const HEX8 = /^#[0-9a-f]{8}$/i;
+      if (HEX.test(c)) {
+        nextChanges.color = c;
+      } else if (HEX3.test(c)) {
+        nextChanges.color = "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+      } else if (HEX8.test(c)) {
+        nextChanges.color = c.slice(0, 7);
+      } else {
+        return; // invalid color, ignore
+      }
+    }
+    const targetPart = style.parts[targetKey];
     onChange({
       ...style,
-      parts: { ...style.parts, [selectedKey]: { ...part, ...changes } },
+      parts: { ...style.parts, [targetKey]: { ...targetPart, ...nextChanges } },
     });
+  };
 
   const resetPart = () => updatePart(PRESETS[style.preset].parts[selectedKey]);
 
@@ -275,7 +296,10 @@ export default function TextStyleSection({ options, onChange }) {
               type="button"
               role="tab"
               aria-selected={selectedKey === item.key}
-              onClick={() => setSelectedKey(item.key)}
+              onClick={() => {
+                selectedKeyRef.current = item.key;
+                setSelectedKey(item.key);
+              }}
               className={`shrink-0 rounded-xl border-2 px-3 py-2 text-left transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-200 ${
                 selectedKey === item.key
                   ? "border-indigo-600 bg-indigo-50 text-indigo-900"
@@ -430,30 +454,34 @@ export default function TextStyleSection({ options, onChange }) {
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   type="color"
-                  value={part.color}
+                  value={part.color && /^#[0-9a-f]{6}$/i.test(part.color) ? part.color : "#000000"}
                   onChange={(event) =>
-                    updatePart({ color: event.target.value })
+                    updatePart({ color: event.target.value }, selectedKey)
                   }
                   aria-label="Pick a colour"
                   className="h-10 w-12 cursor-pointer rounded-lg border-2 border-slate-200 bg-white p-1"
                 />
-                {COLOR_SWATCHES.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    aria-label={`Colour ${color}`}
-                    aria-pressed={part.color === color}
-                    onClick={() => updatePart({ color })}
-                    className={`h-8 w-8 rounded-full border-2 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-200 ${
-                      part.color === color
-                        ? "border-indigo-600 ring-2 ring-indigo-200"
-                        : "border-white shadow ring-1 ring-slate-300"
-                    }`}
-                    style={{ backgroundColor: color }}
-                  />
-                ))}
+                {COLOR_SWATCHES.map((color) => {
+                  const normalizedPartColor = part.color && /^#[0-9a-f]{6}$/i.test(part.color) ? part.color.toLowerCase() : "#000000";
+                  const isActive = normalizedPartColor === color.toLowerCase();
+                  return (
+                    <button
+                      key={color}
+                      type="button"
+                      aria-label={`Colour ${color}`}
+                      aria-pressed={isActive}
+                      onClick={() => updatePart({ color }, selectedKey)}
+                      className={`h-8 w-8 rounded-full border-2 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-200 ${
+                        isActive
+                          ? "border-indigo-600 ring-2 ring-indigo-200"
+                          : "border-white shadow ring-1 ring-slate-300"
+                      }`}
+                      style={{ backgroundColor: color }}
+                    />
+                  );
+                })}
                 <span className="ml-1 font-mono text-xs text-slate-500">
-                  {part.color.toUpperCase()}
+                  {part.color && /^#[0-9a-f]{6}$/i.test(part.color) ? part.color.toUpperCase() : "#000000"}
                 </span>
               </div>
             </div>

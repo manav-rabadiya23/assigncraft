@@ -69,14 +69,14 @@ export default function WizardSummary({
           onEdit={() => onEditStep(2)}
         />
         <Row
-          label="Details table, header and footer"
+          label="Layout"
           value={`Table ${tableOn ? "on" : "off"} · Header: ${MODE_LABEL[options.headerMode || "none"]} · Footer: ${MODE_LABEL[options.footerMode || "none"]}`}
           onEdit={() => onEditStep(3)}
         />
         <Row
-          label="Text style"
+          label="Design"
           value={styleLabel}
-          onEdit={() => onEditStep(3)}
+          onEdit={() => onEditStep(4)}
         />
       </div>
     </section>

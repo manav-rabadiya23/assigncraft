@@ -5,8 +5,9 @@
 const WIZARD_STEPS = [
   { id: 1, title: "Add questions", short: "Questions" },
   { id: 2, title: "Your details", short: "Details" },
-  { id: 3, title: "Layout and style", short: "Layout" },
-  { id: 4, title: "Preview and download", short: "Download" },
+  { id: 3, title: "Layout", short: "Layout" },
+  { id: 4, title: "Design", short: "Design" },
+  { id: 5, title: "Preview and download", short: "Download" },
 ];
 
 function CheckIcon() {
@@ -33,7 +34,7 @@ export function WizardStepper({ step, onGo, stepperRef }) {
     <nav
       ref={stepperRef}
       aria-label="Progress"
-      className="scroll-mt-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-300/30 sm:p-6"
+      className="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-300/30 sm:p-6"
     >
       <ol className="grid grid-cols-4 gap-2">
         {WIZARD_STEPS.map((item) => {

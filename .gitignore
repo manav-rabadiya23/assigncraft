@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local environment files (may contain personal contact details)
+.env
+.env.*
+!.env.example

@@ -10,6 +10,22 @@ import {
   getSelectedHeaderParts,
 } from "../utils/documentFields";
 
+function normalizePreviewColor(hex) {
+  if (!hex || typeof hex !== "string") return "#000000";
+  const c = hex.trim().toLowerCase();
+  const HEX = /^#[0-9a-f]{6}$/i;
+  const HEX3 = /^#[0-9a-f]{3}$/i;
+  const HEX8 = /^#[0-9a-f]{8}$/i;
+  if (HEX.test(c)) return c;
+  if (HEX3.test(c)) return "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+  if (HEX8.test(c)) return c.slice(0, 7);
+  return "#000000";
+}
+
+function ensureColor(style) {
+  return { ...style, color: normalizePreviewColor(style.color) };
+}
+
 function PreviewDetailRow({ label, value, style, last = false }) {
   return (
     <div
@@ -35,7 +51,7 @@ function PageHeader({ details, options, pageNumber }) {
     <div
       className="mb-5 border-b border-slate-500 pb-2 text-center leading-5"
       style={{
-        ...cssTextStyle(getPartStyle(options, "headerFooter")),
+        ...cssTextStyle(ensureColor(getPartStyle(options, "headerFooter"))),
         textAlign: "center",
       }}
     >
@@ -56,7 +72,7 @@ function PageFooter({ details, options, pageNumber }) {
     <div
       className="mt-8 border-t border-slate-300 pt-2 text-center"
       style={{
-        ...cssTextStyle(getPartStyle(options, "headerFooter")),
+        ...cssTextStyle(ensureColor(getPartStyle(options, "headerFooter"))),
         textAlign: "center",
       }}
     >
@@ -68,9 +84,9 @@ function PageFooter({ details, options, pageNumber }) {
 function QuestionBody({ question, options }) {
   const { statement, sections } = parseQuestionBlock(question);
   const showSamples = options.includeSamples !== false;
-  const questionStyle = getPartStyle(options, "question");
-  const labelStyle = getPartStyle(options, "sampleLabel");
-  const sampleStyle = getPartStyle(options, "sample");
+  const questionStyle = ensureColor(getPartStyle(options, "question"));
+  const labelStyle = ensureColor(getPartStyle(options, "sampleLabel"));
+  const sampleStyle = ensureColor(getPartStyle(options, "sample"));
   const lineHeight = 1.25 * getLineSpacing(options);
 
   return (
@@ -120,7 +136,7 @@ function QuestionBlock({ question, index, options }) {
     (section) => section.enabled,
   );
   const hasRows = options.includeCode || options.includeOutput || custom.length;
-  const labelStyle = getPartStyle(options, "labels");
+  const labelStyle = ensureColor(getPartStyle(options, "labels"));
   const labelCss = { ...cssTextStyle(labelStyle), textAlign: "left" };
   return (
     <div className="break-inside-avoid">

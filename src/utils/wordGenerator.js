@@ -18,6 +18,18 @@ import {
 import { createAssignmentBaseName } from "./fileName";
 import { parseQuestionBlock, splitBold } from "./questionFormat";
 import { getLineSpacing, getPartStyle, wordRunProps } from "./textStyles";
+
+function ensureColor(style) {
+  if (!style || !style.color) return style;
+  const HEX = /^#[0-9a-f]{6}$/i;
+  const HEX3 = /^#[0-9a-f]{3}$/i;
+  const HEX8 = /^#[0-9a-f]{8}$/i;
+  let c = String(style.color).trim().toLowerCase();
+  if (HEX.test(c)) return { ...style, color: c };
+  if (HEX3.test(c)) return { ...style, color: "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] };
+  if (HEX8.test(c)) return { ...style, color: c.slice(0, 7) };
+  return { ...style, color: "#000000" };
+}
 import {
   getSelectedDetailRows,
   getSelectedFooterParts,
@@ -116,9 +128,9 @@ function createQuestionParagraphs(question, options) {
   const { statement, sections } = parseQuestionBlock(question);
   const paragraphs = [];
 
-  const questionStyle = getPartStyle(options, "question");
-  const labelStyle = getPartStyle(options, "sampleLabel");
-  const sampleStyle = getPartStyle(options, "sample");
+  const questionStyle = ensureColor(getPartStyle(options, "question"));
+  const labelStyle = ensureColor(getPartStyle(options, "sampleLabel"));
+  const sampleStyle = ensureColor(getPartStyle(options, "sample"));
   const spacing = lineSpacingProps(getLineSpacing(options));
 
   statement.forEach((line, index) => {
@@ -328,7 +340,7 @@ function createHeader(details, options) {
     return undefined;
   }
 
-  const style = getPartStyle(options, "headerFooter");
+  const style = ensureColor(getPartStyle(options, "headerFooter"));
 
   return new Header({
     children: [
@@ -359,7 +371,7 @@ function createFooter(details, options) {
     return undefined;
   }
 
-  const style = getPartStyle(options, "headerFooter");
+  const style = ensureColor(getPartStyle(options, "headerFooter"));
   const children = [];
 
   if (showDetails) {

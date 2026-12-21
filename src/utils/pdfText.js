@@ -16,7 +16,7 @@ export function toPdfSafeText(text = "") {
       .replace(/[–—]/g, "-")
       .replace(/…/g, "...")
       .replace(/\t/g, "    ")
-      // Anything still outside Latin-1 (except the bullet) becomes "?" instead of mojibake.
-      .replace(/[^\u0009\u000a\u0020-\u007e\u00a0-\u00ff\u2022]/g, "?")
+      // Anything still outside Latin-1 (except tab, newline, bullet) becomes "?" instead of mojibake.
+      .replace(/[^\t\n\u0020-\u007e\u00a0-\u00ff\u2022]/g, "?")
   );
 }

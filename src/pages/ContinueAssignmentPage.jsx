@@ -222,7 +222,7 @@ export default function ContinueAssignmentPage() {
     : 1;
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
+    <div id="top" className="min-h-screen bg-slate-100 text-slate-900">
       <Header />
 
       <header className="bg-gradient-to-br from-indigo-700 via-violet-700 to-purple-800 text-white">

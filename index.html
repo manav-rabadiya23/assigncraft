@@ -5,9 +5,13 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <!-- Preconnect to external domains -->
+    <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+    <link rel="preconnect" href="https://www.google-analytics.com" crossorigin />
+
     <!-- =========================
          BASIC SEO
-    ========================== -->
+     ========================== -->
 
     <title>AssignCraft – PDF, OCR & Word Assignment Tool</title>
 
@@ -28,18 +32,20 @@
     <link rel="canonical" href="https://assigncraft.vercel.app/" />
 
     <!-- =========================
-         FAVICON
-    ========================== -->
+         FAVICON (no duplicates)
+     ========================== -->
 
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
+    <link rel="icon" type="image/webp" sizes="48x48" href="/favicon.webp" />
 
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="icon" type="image/webp" sizes="192x192" href="/icon-192.webp" />
 
-    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.webp" />
+
+    <link rel="icon" type="image/webp" sizes="512x512" href="/icon-512.webp" />
 
     <!-- =========================
          PWA
-    ========================== -->
+     ========================== -->
 
     <link rel="manifest" href="/manifest.webmanifest" />
 
@@ -47,7 +53,7 @@
 
     <!-- =========================
          OPEN GRAPH
-    ========================== -->
+     ========================== -->
 
     <meta property="og:type" content="website" />
 
@@ -69,7 +75,7 @@
 
     <meta
       property="og:image"
-      content="https://assigncraft.vercel.app/assigncraft-logo.png"
+      content="https://assigncraft.vercel.app/assigncraft-logo.webp"
     />
 
     <meta
@@ -79,7 +85,7 @@
 
     <!-- =========================
          TWITTER / X
-    ========================== -->
+     ========================== -->
 
     <meta name="twitter:card" content="summary_large_image" />
 
@@ -95,14 +101,14 @@
 
     <meta
       name="twitter:image"
-      content="https://assigncraft.vercel.app/assigncraft-logo.png"
+      content="https://assigncraft.vercel.app/assigncraft-logo.webp"
     />
 
     <meta name="twitter:image:alt" content="AssignCraft logo" />
 
     <!-- =========================
          ORGANIZATION
-    ========================== -->
+     ========================== -->
 
     <script type="application/ld+json">
       {
@@ -114,7 +120,7 @@
         "url": "https://assigncraft.vercel.app/",
         "logo": {
           "@type": "ImageObject",
-          "url": "https://assigncraft.vercel.app/assigncraft-logo.png"
+          "url": "https://assigncraft.vercel.app/assigncraft-logo.webp"
         },
         "description": "AssignCraft is a web-based academic document tool developed by Manav Rabadiya for detecting questions from PDF, DOCX and scanned files, customizing assignment documents, and exporting them to Word or PDF.",
         "founder": {
@@ -127,7 +133,7 @@
 
     <!-- =========================
          SOFTWARE APPLICATION
-    ========================== -->
+     ========================== -->
 
     <script type="application/ld+json">
       {
@@ -139,7 +145,7 @@
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Web",
         "url": "https://assigncraft.vercel.app/",
-        "image": "https://assigncraft.vercel.app/assigncraft-logo.png",
+        "image": "https://assigncraft.vercel.app/assigncraft-logo.webp",
         "author": {
           "@type": "Person",
           "name": "Manav Rabadiya",
@@ -158,7 +164,7 @@
 
     <!-- =========================
          WEBSITE
-    ========================== -->
+     ========================== -->
 
     <script type="application/ld+json">
       {
@@ -175,23 +181,26 @@
     </script>
 
     <!-- =========================
-         GOOGLE ANALYTICS
-    ========================== -->
-
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-ZJ7TG3N93K"
-    ></script>
+         GOOGLE ANALYTICS (deferred, production only)
+     ========================== -->
 
     <script>
-      window.dataLayer = window.dataLayer || [];
+      // Only load Google Analytics in production
+      if (window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+        window.addEventListener("load", function () {
+          var script = document.createElement("script");
+          script.async = true;
+          script.src = "https://www.googletagmanager.com/gtag/js?id=G-ZJ7TG3N93K";
+          document.head.appendChild(script);
 
-      function gtag() {
-        dataLayer.push(arguments);
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag("js", new Date());
+          gtag("config", "G-ZJ7TG3N93K");
+        });
       }
-
-      gtag("js", new Date());
-      gtag("config", "G-ZJ7TG3N93K");
     </script>
   </head>
 

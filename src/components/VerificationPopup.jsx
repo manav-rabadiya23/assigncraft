@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, X } from "lucide-react";
 
 // The reminder is shown every time the site is opened (page load / refresh),
@@ -7,6 +7,8 @@ const OLD_STORAGE_KEY = "assigncraft-verification-popup-seen";
 
 export default function VerificationPopup() {
   const [isOpen, setIsOpen] = useState(true);
+  const panelRef = useRef(null);
+  const confirmRef = useRef(null);
 
   useEffect(() => {
     try {
@@ -24,10 +26,36 @@ export default function VerificationPopup() {
       }
     };
 
+    // Keep keyboard focus inside the popup while it is open (Tab / Shift+Tab wrap around).
+    const trapTab = (event) => {
+      if (event.key !== "Tab" || !panelRef.current) return;
+      const focusable = [...panelRef.current.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])")].filter(
+        (element) => !element.disabled,
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!panelRef.current.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    // Start on the main button so a keyboard or screen-reader user lands inside the popup.
+    confirmRef.current?.focus();
+
     window.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("keydown", trapTab);
 
     return () => {
       window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("keydown", trapTab);
       document.body.style.overflow = "";
     };
   }, []);
@@ -42,6 +70,11 @@ export default function VerificationPopup() {
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 px-4 backdrop-blur-sm">
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="verification-popup-title"
+        aria-describedby="verification-popup-description"
         className="
           relative w-full max-w-md
           overflow-hidden rounded-2xl
@@ -59,7 +92,7 @@ export default function VerificationPopup() {
             absolute right-4 top-4
             flex h-8 w-8 items-center justify-center
             rounded-full
-            text-slate-400
+            text-slate-500
             transition
             hover:bg-slate-100
             hover:text-slate-700
@@ -80,12 +113,12 @@ export default function VerificationPopup() {
           </div>
 
           {/* Heading */}
-          <h2 className="font-poppins text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          <h2 id="verification-popup-title" className="font-poppins text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             Please Verify Your Assignment
           </h2>
 
           {/* Description */}
-          <p className="mt-3 text-sm leading-6 text-slate-600">
+          <p id="verification-popup-description" className="mt-3 text-sm leading-6 text-slate-600">
             AssignCraft helps you quickly create assignments from your questions
             and documents. However, automated processing may sometimes make
             mistakes while reading, extracting, formatting, or generating
@@ -109,6 +142,7 @@ export default function VerificationPopup() {
 
           {/* Button */}
           <button
+            ref={confirmRef}
             type="button"
             onClick={closePopup}
             className="

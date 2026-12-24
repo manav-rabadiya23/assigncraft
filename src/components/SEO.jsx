@@ -14,6 +14,7 @@ export default function SEO({
   keywords = "",
   breadcrumbs = EMPTY_ARRAY,
   schema = EMPTY_ARRAY,
+  robots = "index, follow",
 }) {
   const breadcrumbsKey = useMemo(
     () => JSON.stringify(breadcrumbs),
@@ -81,7 +82,7 @@ export default function SEO({
 
     setMeta("name", "author", "Manav Rabadiya");
 
-    setMeta("name", "robots", "index, follow");
+    setMeta("name", "robots", robots);
 
     if (keywords) {
       setMeta("name", "keywords", keywords);
@@ -218,6 +219,7 @@ export default function SEO({
     keywords,
     breadcrumbsKey,
     schemaKey,
+    robots,
   ]);
 
   return null;

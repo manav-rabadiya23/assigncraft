@@ -40,7 +40,9 @@ export default defineConfig(({ mode }) => {
             ],
           },
           workbox: {
+            cacheId: "assigncraft-v2",
             globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff,woff2}"],
+            navigateFallback: "/index.html",
             // jsPDF only loads these for html() / SVG import, which AssignCraft never calls.
             // Leaving them out of the precache saves ~400 KB on a first visit.
             globIgnores: ["**/html2canvas*.js", "**/purify*.js", "**/index.es-*.js"],
